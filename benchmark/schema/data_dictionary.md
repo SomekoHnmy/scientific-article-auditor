@@ -164,7 +164,7 @@ where the quantity or attribute is printed.
 | `raterN_decision` | **categorical** | `confirmed` · `not_a_finding` · `rounding_sensitive` |
 | `raterN_severity` | **categorical** | `minor` · `major` · `not_graded` (spin) · empty when not confirmed and for `X00` |
 | `raterN_reason` | **categorical** | Only when the decision is `not_a_finding`: `rounding_compatible` · `reconciled_in_article` · `not_in_version_of_record` · `extraction_error` · `parsing_error` · `ocr_error` · `representation_error` · `unit_conversion` · `omission_misread` · `misread_table_structure` · `out_of_scope_document` · `outside_definition` · `other` — defined below |
-| `discussion_outcome` | **categorical** | `resolved` · `unresolved` · empty when the raters agreed or discussion has not yet taken place |
+| `discussion_outcome` | **categorical** | `resolved` · `unresolved` · empty when the raters agreed or discussion has not yet taken place. A record on which the raters agreed can still be discussed, for example when discussion of a similar record shows that the agreed judgement was wrong. |
 | `consensus_decision`, `consensus_severity`, `consensus_reason` | **categorical** | The judgement the raters agreed in discussion, in full, including when only severity was in dispute. Only when `discussion_outcome = resolved`. Same sets as the rater columns. |
 | `third_rater` | text | Initials. Only when discussion did not resolve the disagreement. |
 | `third_rater_decision`, `third_rater_severity`, `third_rater_reason` | **categorical** | Same sets as the rater columns. |
@@ -208,9 +208,10 @@ The three `resolved_*` columns are **derived** and can be recomputed from the ad
 
 1. No judgement from rater 1 → `candidate`.
 2. No judgement from rater 2 → `pending_second_rater`.
-3. The two agree → their decision and severity, with rater 1's reason.
-4. They disagree and `discussion_outcome = resolved` → the `consensus_*` values.
-5. They disagree and discussion has not taken place → `pending_discussion`.
+3. `discussion_outcome = resolved` and `consensus_decision` is filled → the `consensus_*` values, also when the
+   two raters agreed. The raters' own judgements stay as made.
+4. The two agree → their decision and severity, with rater 1's reason.
+5. They disagree and discussion has not taken place, or has no consensus entered yet → `pending_discussion`.
 6. Discussion was `unresolved` and the third rater has judged → the `third_rater_*` values.
 7. Otherwise → `pending_third_rater`.
 
