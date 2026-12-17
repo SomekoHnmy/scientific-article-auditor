@@ -168,11 +168,18 @@ where the quantity or attribute is printed.
 | `consensus_decision`, `consensus_severity`, `consensus_reason` | **categorical** | The judgement the raters agreed in discussion, in full, including when only severity was in dispute. Only when `discussion_outcome = resolved`. Same sets as the rater columns. |
 | `third_rater` | text | Initials. Only when discussion did not resolve the disagreement. |
 | `third_rater_decision`, `third_rater_severity`, `third_rater_reason` | **categorical** | Same sets as the rater columns. |
+| `model_decision` | **categorical** | From stage 2 (protocol Section 2.4, decision by a large language model): the decision taken from the model, when all three of its runs gave this decision, each with a confidence of at least 0.8. `confirmed` · `not_a_finding` · `rounding_sensitive`; empty when the raters decide the record. |
+| `model_reason` | **categorical** | The model's rejection reason, only when `model_decision = not_a_finding`. Same set as the rater columns. |
 
 The two raters' judgements are recorded as made and never overwritten by a later step. For flags raised by a
-detection run and for records identified in human review, rater 1 and rater 2 judge independently. For
+detection run and for records identified in human review, rater 2 has verified rater 1's judgement since
+17 November 2026 (protocol Section 2.4), rather than judging independently. For
 `source_reported` records, rater 1 (HS) checks the reported error against the version of record and rater 2
 verifies that judgement.
+
+A record carrying `model_decision` is not judged by rater 2: rater 1 grades a finding so decided, in
+`rater1_severity` (with `rater1` and no `rater1_decision`). Of these records, 50 drawn at random are judged by rater 1
+without seeing the model's decision, in the rater 1 columns, and the model's decision is entered afterwards.
 
 Two judgements **agree** when decision and severity are the same. Different rejection reasons alone are not a
 disagreement.
@@ -204,7 +211,15 @@ disagreement.
 | `resolved_reason` | **categorical** | The rejection reason when `not_a_finding`; empty otherwise |
 | `note` | text | Reasoning, arithmetic, overflow sites. Never the quoted content itself. |
 
-The three `resolved_*` columns are **derived** and can be recomputed from the adjudication columns:
+The three `resolved_*` columns are **derived** and can be recomputed from the adjudication columns. A record
+carrying `model_decision` is resolved by the model:
+
+- rater 1 has made no decision, or the same decision (a record drawn for the check) → `model_decision`, with
+  `rater1_severity` when `confirmed`, and when `not_a_finding` rater 1's reason if rater 1 judged it, else `model_reason`;
+- rater 1's decision differs → the `consensus_*` values when `discussion_outcome = resolved` and `consensus_decision` is
+  filled, otherwise `pending_discussion`.
+
+Any other record:
 
 1. No judgement from rater 1 → `candidate`.
 2. No judgement from rater 2 → `pending_second_rater`.
