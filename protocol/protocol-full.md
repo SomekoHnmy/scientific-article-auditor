@@ -230,7 +230,7 @@ Two procedures use the output of earlier runs, so, unlike the conditions above, 
 
 - **Sequential search.** A model is run once and then twice more, each time given the internal-reporting-discrepancy and graphical-error flags of its earlier passes and asked only for discrepancies they missed.
 
-- **Cross-model search.** After the first run of every model, each model is given the flags of the other models and asked only for discrepancies they missed.
+- **Cross-model search.** After the first run of every model, each model is given the flags of the other models and asked only for discrepancies they missed. For a divided article, a model is given the flags that the other models reported on the same part or on the index. Where the image limit divided such a call further for one model, the flags from all of its divisions are given together, and each division is given all the flags from the undivided call. The search of a bundle begins only when the first runs of both other models on it are complete.
 
 Neither procedure tells a model whether an earlier flag was correct or why a further search is requested.
 
